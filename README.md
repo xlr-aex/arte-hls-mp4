@@ -1,64 +1,64 @@
-# ARTE – Téléchargement HLS MP4
+# ARTE – HLS MP4 Downloader
 
-Userscript Tampermonkey/Greasemonkey qui détecte les flux HLS des vidéos ARTE et
-les ré-multiplexe en un MP4 standard (vidéo + audio), sans réencodage ni perte de qualité.
+Tampermonkey/Greasemonkey userscript that detects the HLS streams of ARTE videos and
+remuxes them into a standard MP4 (video + audio), without re-encoding or quality loss.
 
-## Fonctionnalités
+## Features
 
-- Détection automatique du flux HLS (`arte.tv`, CDN Akamai) via les requêtes réseau de la page.
-- Ré-multiplexage ISO BMFF (CMAF/fMP4) : les fragments sont assemblés et les tables MP4
-  (`stbl`, `ctts`, `stss`, `edts`…) sont reconstruites à la volée. Le bitstream
-  AAC/HEVC n'est pas modifié.
-- Choix de la qualité maximale : 1080p, 720p ou 432p.
-- Sélection prioritaire de la piste audio française ; l'audio-description est pénorisée dans le classement des pistes.
-- Écriture directe sur disque via `showSaveFilePicker` quand le navigateur le permet
-  (à défaut, la vidéo est stockée en RAM, avec une limite de 900 Mo).
-- Copie du lien du manifeste HLS, progression en temps réel (%, Mo, Mo/s, ETA), annulation.
-- Panneau flottant ancré près du lecteur, dans un Shadow DOM isolé.
+- Automatic detection of the HLS stream (`arte.tv`, Akamai CDN) from the page's network requests.
+- ISO BMFF remuxing (CMAF/fMP4): fragments are assembled and the MP4 tables
+  (`stbl`, `ctts`, `stss`, `edts`…) are rebuilt on the fly. The AAC/HEVC bitstream
+  is left untouched.
+- Choice of maximum quality: 1080p, 720p or 432p.
+- French audio track preferred; audio description is deprioritized in the track ranking.
+- Direct write to disk via `showSaveFilePicker` when the browser supports it
+  (otherwise the video is buffered in RAM, with a 900 MB limit).
+- Manifest link copy, real-time progress (%, MB, MB/s, ETA), cancellation.
+- Floating panel anchored near the player, inside an isolated Shadow DOM.
 
-## Limites assumées
+## Known limitations
 
-- Flux chiffrés (DRM) : non pris en charge ; le script ne prévoit volontairement aucun déchiffrement.
-- Flux live / playlists sans `#EXT-X-ENDLIST` : non pris en charge (VOD uniquement).
-- HLS CMAF/fMP4 uniquement, pas de MPEG-TS.
-- Playlists avec discontinuités : rejetées.
-- Piste audio française obligatoire pour le ré-multiplexage.
+- Encrypted streams (DRM): not supported; the script deliberately performs no decryption.
+- Live streams / playlists without `#EXT-X-ENDLIST`: not supported (VOD only).
+- HLS CMAF/fMP4 only, no MPEG-TS.
+- Playlists with discontinuities: rejected.
+- A French audio track is required for the remux.
 
 ## Installation
 
-1. Installer [Tampermonkey](https://www.tampermonkey.net/),
-   [Violentmonkey](https://violentmonkey.github.io/) ou Greasemonkey.
-2. Créer un nouveau script et coller le contenu de
+1. Install [Tampermonkey](https://www.tampermonkey.net/),
+   [Violentmonkey](https://violentmonkey.github.io/) or Greasemonkey.
+2. Create a new script and paste the contents of
    [`arte_dl.user.js`](./arte_dl.user.js),
-   ou glisser-déposer le fichier dans l'onglet « Utilities » du gestionnaire.
-3. Ouvrir une page vidéo ARTE (`https://www.arte.tv/...`), lancer la lecture.
-4. Le panneau de téléchargement apparaît près du lecteur dès que le flux HLS est détecté.
+   or drag-and-drop the file into the manager's "Utilities" tab.
+3. Open an ARTE video page (`https://www.arte.tv/...`) and start playback.
+4. The download panel appears near the player as soon as the HLS stream is detected.
 
-## Utilisation
+## Usage
 
-1. Lancer la vidéo sur ARTE pour que le flux HLS soit chargé.
-2. Choisir la qualité (1080p / 720p / 432p).
-3. Cliquer **⬇ Télécharger** : le navigateur propose l'enregistrement du MP4
-   (nommé d'après le titre de la vidéo).
-4. **Stop** annule le téléchargement en cours ; **Lien** copie l'URL du manifeste HLS.
+1. Play the video on ARTE so the HLS stream is loaded.
+2. Pick a quality (1080p / 720p / 432p).
+3. Click **⬇ Download**: the browser asks where to save the MP4
+   (named after the video title).
+4. **Stop** cancels the download in progress; **Link** copies the HLS manifest URL.
 
-## Développement
+## Development
 
-Le script exporte ses fonctions de parsing/ré-multiplexage (`boxes`, `readTrack`,
-`parseSegment`, `makeMovie`, `mdatHeader`, `raw`, `master`, `media`) quand il est
-chargé via `require()`/CommonJS, ce qui permet de les tester hors navigateur :
+When loaded via `require()`/CommonJS, the script exports its parsing/remuxing functions
+(`boxes`, `readTrack`, `parseSegment`, `makeMovie`, `mdatHeader`, `raw`, `master`,
+`media`), which allows testing them outside the browser:
 
 ```js
 const { boxes, master, media } = require('./arte_dl.user.js');
 ```
 
-## Avertissement
+## Disclaimer
 
-Ce script ne contourne aucune mesure de protection : les flux chiffrés (DRM) sont
-explicitement refusés. Il est destiné à un usage personnel des contenus ARTE librement
-diffusés. Respectez les conditions d'utilisation d'ARTE et le droit d'auteur applicable
-dans votre pays.
+This script does not circumvent any protection measure: encrypted streams (DRM) are
+explicitly rejected. It is intended for personal use of ARTE content that is freely
+broadcast. Please respect ARTE's terms of use and the copyright law applicable in
+your country.
 
-## Licence
+## License
 
 [MIT](./LICENSE)
